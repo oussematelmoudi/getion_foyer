@@ -87,6 +87,12 @@ class ReservationServiceTests {
                 bloc.getIdBloc(), troisieme.getCin());
         assertTrue(nouvelle.isEstValide());
         assertEquals(reservation.getIdReservation(), nouvelle.getIdReservation());
+        assertThrows(IllegalStateException.class,
+                () -> reservationService.ajouterReservation(bloc.getIdBloc(), premier.getCin()));
+
+        chambreService.listeChambresParBloc();
+        chambreService.pourcentageChambreParTypeChambre();
+        chambreService.nbPlacesDisponibleParChambreAnneeEnCours();
     }
 
     @Test

@@ -70,6 +70,12 @@ public class ReservationService implements IReservationService {
 
         Date debutAnnee = AnneeUniversitaireUtils.debutAnneeUniversitaireActuelle();
         Date finAnnee = AnneeUniversitaireUtils.finAnneeUniversitaireActuelle();
+        String anneeUniversitaire = AnneeUniversitaireUtils.identifiantAnneeUniversitaireActuelle();
+        if (etudiant.getAnneesUniversitairesReservees().contains(anneeUniversitaire)) {
+            throw new IllegalStateException(
+                    "L'étudiant a déjà effectué une réservation pour l'année universitaire "
+                            + anneeUniversitaire);
+        }
         if (repository.findByEtudiants_CinAndEstValideTrueAndAnneeUniversitaireBetween(
                 cinEtudiant, debutAnnee, finAnnee).isPresent()) {
             throw new IllegalStateException(
@@ -96,17 +102,19 @@ public class ReservationService implements IReservationService {
             if (reservationValide.isPresent()) {
                 Reservation reservation = reservationValide.get();
                 reservation.addEtudiant(etudiant);
+                etudiant.getAnneesUniversitairesReservees().add(anneeUniversitaire);
                 return repository.save(reservation);
             }
 
             String idReservation = chambre.getNumeroChambre() + "-" + bloc.getNomBloc()
-                    + "-" + AnneeUniversitaireUtils.identifiantAnneeUniversitaireActuelle();
+                    + "-" + anneeUniversitaire;
             Reservation reservation = repository.findById(idReservation).orElseGet(Reservation::new);
             reservation.setIdReservation(idReservation);
             reservation.setAnneeUniversitaire(debutAnnee);
             reservation.setEstValide(true);
             reservation.setChambre(chambre);
             reservation.addEtudiant(etudiant);
+            etudiant.getAnneesUniversitairesReservees().add(anneeUniversitaire);
             Reservation savedReservation = repository.save(reservation);
             chambre.getReservations().add(savedReservation);
             return savedReservation;

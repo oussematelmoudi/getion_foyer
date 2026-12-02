@@ -29,6 +29,12 @@ public class Etudiant {
     @ManyToMany(mappedBy = "etudiants")
     private Set<Reservation> reservations = new HashSet<>();
 
+    @ElementCollection
+    @CollectionTable(name = "etudiant_annees_reservation",
+            joinColumns = @JoinColumn(name = "etudiant_id"))
+    @Column(name = "annee_universitaire", nullable = false)
+    private Set<String> anneesUniversitairesReservees = new HashSet<>();
+
     public long getIdEtudiant() {
         return idEtudiant;
     }
@@ -91,5 +97,15 @@ public class Etudiant {
 
     public void removeReservation(Reservation reservation) {
         reservations.remove(reservation);
+    }
+
+    public Set<String> getAnneesUniversitairesReservees() {
+        return anneesUniversitairesReservees;
+    }
+
+    public void setAnneesUniversitairesReservees(Set<String> anneesUniversitairesReservees) {
+        this.anneesUniversitairesReservees = anneesUniversitairesReservees == null
+                ? new HashSet<>()
+                : anneesUniversitairesReservees;
     }
 }
