@@ -1,59 +1,57 @@
 package com.example.getion_foyer.controllers;
 
 import com.example.getion_foyer.entities.Etudiant;
-import com.example.getion_foyer.services.EtudiantService;
-import org.springframework.http.ResponseEntity;
+import com.example.getion_foyer.services.IEtudiantService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/etudiants")
 public class EtudiantController {
+    @Autowired
+    private IEtudiantService etudiantService;
 
-    private final EtudiantService service;
-
-    public EtudiantController(EtudiantService service) {
-        this.service = service;
+    // GET http://localhost:8081/retrieve-all-etudiants
+    @RequestMapping(value = "/retrieve-all-etudiants", method = RequestMethod.GET)
+    public List<Etudiant> getEtudiants() {
+        return etudiantService.retrieveAllEtudiants();
     }
 
-    @GetMapping
-    public List<Etudiant> getAll() {
-        return service.findAll();
+    // GET http://localhost:8081/retrieve-etudiant/{etudiant-id}
+    @RequestMapping(value = "/retrieve-etudiant/{etudiant-id}", method = RequestMethod.GET)
+    public Etudiant retrieveEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
+        return etudiantService.retrieveEtudiant(etudiantId);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Etudiant> getById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    // GET http://localhost:8081/retrieve-etudiants-by-date-naissance?debut=yyyy-MM-dd&fin=yyyy-MM-dd
+    @RequestMapping(value = "/retrieve-etudiants-by-date-naissance", method = RequestMethod.GET)
+    public List<Etudiant> retrieveEtudiantsByDateNaissance(@RequestParam Date debut,
+                                                            @RequestParam Date fin) {
+        return etudiantService.retrieveEtudiantsByDateNaissance(debut, fin);
     }
 
-    @GetMapping("/date-naissance")
-    public List<Etudiant> getByDateNaissance(@RequestParam Date debut, @RequestParam Date fin) {
-        return service.findByDateNaissanceBetween(debut, fin);
+    // POST http://localhost:8081/add-etudiant
+    @RequestMapping(value = "/add-etudiant", method = RequestMethod.POST)
+    public Etudiant addEtudiant(@RequestBody Etudiant etudiant) {
+        return etudiantService.addEtudiant(etudiant);
     }
 
-    @PostMapping
-    public Etudiant create(@RequestBody Etudiant etudiant) {
-        return service.add(etudiant);
+    @PostMapping("/add-etudiants")
+    public List<Etudiant> addEtudiants(@RequestBody List<Etudiant> etudiants) {
+        return etudiantService.addEtudiants(etudiants);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Etudiant> update(@PathVariable Long id, @RequestBody Etudiant etudiant) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        etudiant.setIdEtudiant(id);
-        return ResponseEntity.ok(service.modifier(etudiant));
+    // DELETE http://localhost:8081/remove-etudiant/{etudiant-id}
+    @RequestMapping(value = "/remove-etudiant/{etudiant-id}", method = RequestMethod.DELETE)
+    public void removeEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
+        etudiantService.removeEtudiant(etudiantId);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        service.deleteById(id);
-        return ResponseEntity.noContent().build();
+    // PUT http://localhost:8081/modify-etudiant
+    @RequestMapping(value = "/modify-etudiant", method = RequestMethod.PUT)
+    public Etudiant modifyEtudiant(@RequestBody Etudiant etudiant) {
+        return etudiantService.modifyEtudiant(etudiant);
     }
 }

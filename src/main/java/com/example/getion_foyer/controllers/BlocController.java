@@ -1,53 +1,51 @@
 package com.example.getion_foyer.controllers;
 
 import com.example.getion_foyer.entities.Bloc;
-import com.example.getion_foyer.services.BlocService;
-import org.springframework.http.ResponseEntity;
+import com.example.getion_foyer.services.IBlocService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/blocs")
 public class BlocController {
+    @Autowired
+    private IBlocService blocService;
 
-    private final BlocService service;
-
-    public BlocController(BlocService service) {
-        this.service = service;
+    // GET http://localhost:8081/retrieve-all-blocs
+    @RequestMapping(value = "/retrieve-all-blocs", method = RequestMethod.GET)
+    public List<Bloc> getBlocs() {
+        return blocService.retrieveAllBlocs();
     }
 
-    @GetMapping
-    public List<Bloc> getAll() {
-        return service.findAll();
+    // GET http://localhost:8081/retrieve-bloc/{bloc-id}
+    @RequestMapping(value = "/retrieve-bloc/{bloc-id}", method = RequestMethod.GET)
+    public Bloc retrieveBloc(@PathVariable("bloc-id") Long blocId) {
+        return blocService.retrieveBloc(blocId);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Bloc> getById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    // POST http://localhost:8081/add-bloc
+    @RequestMapping(value = "/add-bloc", method = RequestMethod.POST)
+    public Bloc addBloc(@RequestBody Bloc bloc) {
+        return blocService.addBloc(bloc);
     }
 
-    @PostMapping
-    public Bloc create(@RequestBody Bloc bloc) {
-        return service.add(bloc);
+    // DELETE http://localhost:8081/remove-bloc/{bloc-id}
+    @RequestMapping(value = "/remove-bloc/{bloc-id}", method = RequestMethod.DELETE)
+    public void removeBloc(@PathVariable("bloc-id") Long blocId) {
+        blocService.removeBloc(blocId);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Bloc> update(@PathVariable Long id, @RequestBody Bloc bloc) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        bloc.setIdBloc(id);
-        return ResponseEntity.ok(service.modifier(bloc));
+    // PUT http://localhost:8081/modify-bloc
+    @RequestMapping(value = "/modify-bloc", method = RequestMethod.PUT)
+    public Bloc modifyBloc(@RequestBody Bloc bloc) {
+        return blocService.modifyBloc(bloc);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        service.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @PutMapping("/affecter-chambres/{idBloc}")
+    public Bloc affecterChambresABloc(
+            @RequestParam List<Long> numChambre,
+            @PathVariable long idBloc) {
+        return blocService.affecterChambresABloc(numChambre, idBloc);
     }
 }

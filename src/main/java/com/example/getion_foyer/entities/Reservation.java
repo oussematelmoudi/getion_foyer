@@ -1,9 +1,10 @@
 package com.example.getion_foyer.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "reservation")
@@ -16,11 +17,12 @@ public class Reservation {
 
     private boolean estValide;
 
-    @JsonIgnore
-    @ManyToOne
-    private Etudiant etudiant;
+    @ManyToMany
+    @JoinTable(name = "reservation_etudiant",
+            joinColumns = @JoinColumn(name = "reservation_id"),
+            inverseJoinColumns = @JoinColumn(name = "etudiant_id"))
+    private Set<Etudiant> etudiants = new HashSet<>();
 
-    @JsonIgnore
     @ManyToOne
     private Chambre chambre;
 
@@ -48,12 +50,12 @@ public class Reservation {
         this.estValide = estValide;
     }
 
-    public Etudiant getEtudiant() {
-        return etudiant;
+    public Set<Etudiant> getEtudiants() {
+        return etudiants;
     }
 
-    public void setEtudiant(Etudiant etudiant) {
-        this.etudiant = etudiant;
+    public void setEtudiants(Set<Etudiant> etudiants) {
+        this.etudiants = etudiants == null ? new HashSet<>() : etudiants;
     }
 
     public Chambre getChambre() {
@@ -62,5 +64,15 @@ public class Reservation {
 
     public void setChambre(Chambre chambre) {
         this.chambre = chambre;
+    }
+
+    public void addEtudiant(Etudiant etudiant) {
+        etudiants.add(etudiant);
+        etudiant.addReservation(this);
+    }
+
+    public void removeEtudiant(Etudiant etudiant) {
+        etudiants.remove(etudiant);
+        etudiant.removeReservation(this);
     }
 }

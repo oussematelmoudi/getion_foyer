@@ -1,53 +1,61 @@
 package com.example.getion_foyer.controllers;
 
 import com.example.getion_foyer.entities.Universite;
-import com.example.getion_foyer.services.UniversiteService;
-import org.springframework.http.ResponseEntity;
+import com.example.getion_foyer.services.IUniversiteService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/universites")
 public class UniversiteController {
+    @Autowired
+    private IUniversiteService universiteService;
 
-    private final UniversiteService service;
-
-    public UniversiteController(UniversiteService service) {
-        this.service = service;
+    // GET http://localhost:8081/retrieve-all-universites
+    @RequestMapping(value = "/retrieve-all-universites", method = RequestMethod.GET)
+    public List<Universite> getUniversites() {
+        return universiteService.retrieveAllUniversites();
     }
 
-    @GetMapping
-    public List<Universite> getAll() {
-        return service.findAll();
+    // GET http://localhost:8081/retrieve-universite/{universite-id}
+    @RequestMapping(value = "/retrieve-universite/{universite-id}", method = RequestMethod.GET)
+    public Universite retrieveUniversite(@PathVariable("universite-id") Long universiteId) {
+        return universiteService.retrieveUniversite(universiteId);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Universite> getById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    // POST http://localhost:8081/add-universite
+    @RequestMapping(value = "/add-universite", method = RequestMethod.POST)
+    public Universite addUniversite(@RequestBody Universite universite) {
+        return universiteService.addUniversite(universite);
     }
 
-    @PostMapping
-    public Universite create(@RequestBody Universite universite) {
-        return service.add(universite);
+    // DELETE http://localhost:8081/remove-universite/{universite-id}
+    @RequestMapping(value = "/remove-universite/{universite-id}", method = RequestMethod.DELETE)
+    public void removeUniversite(@PathVariable("universite-id") Long universiteId) {
+        universiteService.removeUniversite(universiteId);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Universite> update(@PathVariable Long id, @RequestBody Universite universite) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        universite.setIdUniversite(id);
-        return ResponseEntity.ok(service.modifier(universite));
+    // PUT http://localhost:8081/modify-universite
+    @RequestMapping(value = "/modify-universite", method = RequestMethod.PUT)
+    public Universite modifyUniversite(@RequestBody Universite universite) {
+        return universiteService.modifyUniversite(universite);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        service.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @PutMapping("/affecter-foyer/{idFoyer}")
+    public Universite affecterFoyerAUniversite(
+            @PathVariable long idFoyer,
+            @RequestParam String nomUniversite) {
+        return universiteService.affecterFoyerAUniversite(idFoyer, nomUniversite);
+    }
+
+    @PutMapping("/desaffecter-foyer/{idUniversite}")
+    public Universite desaffecterFoyerAUniversite(@PathVariable long idUniversite) {
+        return universiteService.desaffecterFoyerAUniversite(idUniversite);
+    }
+
+    @PutMapping("/desaffecter-foyer-par-nom")
+    public Universite desaffecterFoyerDeUniversite(@RequestParam String nomUniversite) {
+        return universiteService.desaffecterFoyerDeUniversite(nomUniversite);
     }
 }

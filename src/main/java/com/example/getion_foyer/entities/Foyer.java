@@ -21,7 +21,6 @@ public class Foyer {
     @OneToOne(mappedBy = "foyer")
     private Universite universite;
 
-    @JsonIgnore
     @OneToMany(mappedBy = "foyer", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Bloc> blocs = new HashSet<>();
 

@@ -13,6 +13,7 @@ public class Chambre {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long idChambre;
 
+    @Column(unique = true, nullable = false)
     private long numeroChambre;
 
     @Enumerated(EnumType.STRING)
@@ -23,7 +24,7 @@ public class Chambre {
     private Bloc bloc;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "chambre", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "chambre", cascade = CascadeType.REMOVE)
     private Set<Reservation> reservations = new HashSet<>();
 
     public long getIdChambre() {

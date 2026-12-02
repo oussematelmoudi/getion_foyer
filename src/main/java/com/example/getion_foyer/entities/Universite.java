@@ -9,11 +9,13 @@ public class Universite {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long idUniversite;
 
+    @Column(unique = true, nullable = false)
     private String nomUniversite;
 
     private String adresse;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "foyer_id", unique = true)
     private Foyer foyer;
 
     public long getIdUniversite() {

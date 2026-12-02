@@ -26,7 +26,7 @@ public class Etudiant {
     private Date dateNaissance;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToMany(mappedBy = "etudiants")
     private Set<Reservation> reservations = new HashSet<>();
 
     public long getIdEtudiant() {
@@ -83,5 +83,13 @@ public class Etudiant {
 
     public void setReservations(Set<Reservation> reservations) {
         this.reservations = reservations;
+    }
+
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+    }
+
+    public void removeReservation(Reservation reservation) {
+        reservations.remove(reservation);
     }
 }

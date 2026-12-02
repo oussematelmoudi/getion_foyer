@@ -6,42 +6,47 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Service
-public class EtudiantService {
-
+public class EtudiantService implements IEtudiantService {
     private final EtudiantRepository repository;
 
     public EtudiantService(EtudiantRepository repository) {
         this.repository = repository;
     }
 
-    public List<Etudiant> findAll() {
+    @Override
+    public List<Etudiant> retrieveAllEtudiants() {
         return repository.findAll();
     }
 
-    public Optional<Etudiant> findById(Long id) {
-        return repository.findById(id);
+    @Override
+    public Etudiant retrieveEtudiant(Long etudiantId) {
+        return repository.findById(etudiantId).orElse(null);
     }
 
-    public List<Etudiant> findByDateNaissanceBetween(Date debut, Date fin) {
+    @Override
+    public List<Etudiant> retrieveEtudiantsByDateNaissance(Date debut, Date fin) {
         return repository.findByDateNaissanceBetween(debut, fin);
     }
 
-    public Etudiant add(Etudiant etudiant) {
+    @Override
+    public Etudiant addEtudiant(Etudiant etudiant) {
         return repository.save(etudiant);
     }
 
-    public Etudiant modifier(Etudiant etudiant) {
+    @Override
+    public List<Etudiant> addEtudiants(List<Etudiant> etudiants) {
+        return repository.saveAll(etudiants);
+    }
+
+    @Override
+    public void removeEtudiant(Long etudiantId) {
+        repository.deleteById(etudiantId);
+    }
+
+    @Override
+    public Etudiant modifyEtudiant(Etudiant etudiant) {
         return repository.save(etudiant);
-    }
-
-    public boolean existsById(Long id) {
-        return repository.existsById(id);
-    }
-
-    public void deleteById(Long id) {
-        repository.deleteById(id);
     }
 }

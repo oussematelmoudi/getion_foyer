@@ -1,53 +1,50 @@
 package com.example.getion_foyer.controllers;
 
 import com.example.getion_foyer.entities.Foyer;
-import com.example.getion_foyer.services.FoyerService;
-import org.springframework.http.ResponseEntity;
+import com.example.getion_foyer.services.IFoyerService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/foyers")
 public class FoyerController {
+    @Autowired
+    private IFoyerService foyerService;
 
-    private final FoyerService service;
-
-    public FoyerController(FoyerService service) {
-        this.service = service;
+    // GET http://localhost:8081/retrieve-all-foyers
+    @RequestMapping(value = "/retrieve-all-foyers", method = RequestMethod.GET)
+    public List<Foyer> getFoyers() {
+        return foyerService.retrieveAllFoyers();
     }
 
-    @GetMapping
-    public List<Foyer> getAll() {
-        return service.findAll();
+    // GET http://localhost:8081/retrieve-foyer/{foyer-id}
+    @RequestMapping(value = "/retrieve-foyer/{foyer-id}", method = RequestMethod.GET)
+    public Foyer retrieveFoyer(@PathVariable("foyer-id") Long foyerId) {
+        return foyerService.retrieveFoyer(foyerId);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Foyer> getById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    // POST http://localhost:8081/add-foyer
+    @RequestMapping(value = "/add-foyer", method = RequestMethod.POST)
+    public Foyer addFoyer(@RequestBody Foyer foyer) {
+        return foyerService.addFoyer(foyer);
     }
 
-    @PostMapping
-    public Foyer create(@RequestBody Foyer foyer) {
-        return service.add(foyer);
+    // DELETE http://localhost:8081/remove-foyer/{foyer-id}
+    @RequestMapping(value = "/remove-foyer/{foyer-id}", method = RequestMethod.DELETE)
+    public void removeFoyer(@PathVariable("foyer-id") Long foyerId) {
+        foyerService.removeFoyer(foyerId);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Foyer> update(@PathVariable Long id, @RequestBody Foyer foyer) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        foyer.setIdFoyer(id);
-        return ResponseEntity.ok(service.modifier(foyer));
+    // PUT http://localhost:8081/modify-foyer
+    @RequestMapping(value = "/modify-foyer", method = RequestMethod.PUT)
+    public Foyer modifyFoyer(@RequestBody Foyer foyer) {
+        return foyerService.modifyFoyer(foyer);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!service.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        service.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @PostMapping("/ajouter-foyer-et-affecter/{idUniversite}")
+    public Foyer ajouterFoyerEtAffecterAUniversite(
+            @RequestBody Foyer foyer, @PathVariable long idUniversite) {
+        return foyerService.ajouterFoyerEtAffecterAUniversite(foyer, idUniversite);
     }
 }
